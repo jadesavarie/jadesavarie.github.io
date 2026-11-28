@@ -76,8 +76,29 @@
     }
   }
 
+  // Textes remis en forme (Canva coupait un mot en deux sur mobile) :
+  // on réduit la taille jusqu'à ce que le plus long mot tienne dans la largeur
+  // et que le texte tienne dans la hauteur prévue.
+  function ajusterRemisEnForme() {
+    var blocs = document.querySelectorAll('.t [data-rewrap]');
+    for (var i = 0; i < blocs.length; i++) {
+      var b = blocs[i];
+      if (!b.offsetParent) continue;
+      var t = b.closest('.t');
+      if (b.dataset.fsBase === undefined) b.dataset.fsBase = b.style.fontSize || '';
+      if (!b.dataset.fsBase) continue;
+      var r = 1;
+      b.style.fontSize = b.dataset.fsBase;
+      while (r > 0.55 && (b.scrollWidth > b.clientWidth + 1 || t.scrollHeight > t.clientHeight + 2)) {
+        r -= 0.03;
+        b.style.fontSize = 'calc(' + b.dataset.fsBase + ' * ' + r.toFixed(2) + ')';
+        b.style.lineHeight = '1.05';
+      }
+    }
+  }
+
   var mq = window.matchMedia('(max-width: 1149px)');
-  function lancer() { ajuster(); }
+  function lancer() { ajuster(); ajusterRemisEnForme(); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(lancer); else window.addEventListener('load', lancer);
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', lancer);
   window.addEventListener('load', lancer);

@@ -149,3 +149,6 @@ a.e.lien:hover { opacity: 1; }
   .anim .rv, .anim .rv.ligne, .anim .rv-fond .c { translate: none; scale: none; filter: none; transition: none; }
   a.e.lien:hover .c img { scale: none; }
 }
+
+/* Textes remis en forme (mot coupé par Canva sur mobile) : interligne un peu plus aéré */
+.t [data-rewrap] { line-height: .96 !important; }
