@@ -110,7 +110,7 @@ a.e.lien:hover { opacity: .75; }
   .nav-liens.ouvert { transform: none; visibility: visible; }
   .nav-liens a { font-size: 22px; line-height: 65px; }
   .voile {
-    display: block; position: fixed; inset: 0; z-index: 105; background: rgba(0, 0, 0, .45);
+    display: block; position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, .45);
     opacity: 0; visibility: hidden; transition: opacity .35s, visibility .35s;
   }
   .voile.ouvert { opacity: 1; visibility: visible; }

@@ -56,22 +56,31 @@
       if (!b.offsetParent) continue;            // mise en page masquée
       var cv = b.closest('.cv');
       if (b.dataset.lsBase === undefined) b.dataset.lsBase = b.style.letterSpacing || '0px';
+      if (b.dataset.fsBase === undefined) b.dataset.fsBase = b.style.fontSize || '';
       b.style.letterSpacing = b.dataset.lsBase;
+      b.style.fontSize = b.dataset.fsBase;
       var cible = parseFloat(b.dataset.lw) / 100 * cv.clientWidth;
       var actuelle = largeurLignes(b);
       if (!cible || !actuelle) continue;
-      var ecart = cible - actuelle;
-      if (Math.abs(ecart) / cible < 0.01) continue;
-      var fs = parseFloat(getComputedStyle(b).fontSize) || 16;
-      var em = ecart / nbCaracteresLigneMax(b) / fs;
-      em = Math.max(-0.08, Math.min(0.08, em));
-      b.style.letterSpacing = 'calc(' + b.dataset.lsBase + ' + ' + em.toFixed(4) + 'em)';
+      if (actuelle > cible * 1.01 && b.dataset.fsBase) {
+        // trop large : on réduit très légèrement la taille (jamais l'espacement,
+        // qui collerait les lettres). La hauteur de ligne ne change pas.
+        var ratio = Math.max(0.82, cible / actuelle);
+        b.style.fontSize = 'calc(' + b.dataset.fsBase + ' * ' + ratio.toFixed(4) + ')';
+      } else if (actuelle < cible * 0.98) {
+        // un peu plus étroit : on aère à peine l'espacement
+        var fs = parseFloat(getComputedStyle(b).fontSize) || 16;
+        var em = Math.min(0.02, (cible - actuelle) / nbCaracteresLigneMax(b) / fs);
+        b.style.letterSpacing = 'calc(' + b.dataset.lsBase + ' + ' + em.toFixed(4) + 'em)';
+      }
     }
   }
 
   var mq = window.matchMedia('(max-width: 1149px)');
   function lancer() { ajuster(); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(lancer); else window.addEventListener('load', lancer);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', lancer);
+  window.addEventListener('load', lancer);
   if (mq.addEventListener) mq.addEventListener('change', lancer); else mq.addListener(lancer);
 })();
 
